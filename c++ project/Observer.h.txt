@@ -1,0 +1,119 @@
+// Observer.h
+#ifndef OBSERVER_H
+#define OBSERVER_H
+
+#include <string>
+#include <vector>
+#include <iostream>
+
+// Forward declarations
+class Subject;
+class Home;
+class Logger;
+
+// ============================================
+// OBSERVER INTERFACE
+// ============================================
+class Observer {
+public:
+    virtual ~Observer() {}
+    virtual void update(const std::string& event, const std::string& message) = 0;
+};
+
+// ============================================
+// SUBJECT (Observable) INTERFACE
+// ============================================
+class Subject {
+protected:
+    std::vector<Observer*> observers_;
+    
+public:
+    virtual ~Subject() {}
+    
+    void attach(Observer* observer) {
+        if (observer) {
+            observers_.push_back(observer);
+        }
+    }
+    
+    void detach(Observer* observer) {
+        for (size_t i = 0; i < observers_.size(); ++i) {
+            if (observers_[i] == observer) {
+                observers_.erase(observers_.begin() + i);
+                break;
+            }
+        }
+    }
+    
+    void notify(const std::string& event, const std::string& message) {
+        for (size_t i = 0; i < observers_.size(); ++i) {
+            observers_[i]->update(event, message);
+        }
+    }
+};
+
+// ============================================
+// CONCRETE OBSERVERS (with inline definitions)
+// ============================================
+
+// Alarm System Observer - Responds to smoke/motion events
+class AlarmSystemObserver : public Observer {
+public:
+    void update(const std::string& event, const std::string& message) {
+        if (event == "SMOKE_DETECTED" || event == "MOTION_DETECTED") {
+            std::cout << "[ALARM] Alert triggered: " << message << std::endl;
+        }
+    }
+};
+
+// Security System Observer - Responds to motion/intrusion events
+class SecuritySystemObserver : public Observer {
+public:
+    void update(const std::string& event, const std::string& message) {
+        if (event == "MOTION_DETECTED") {
+            std::cout << "[SECURITY] Motion detected! Recording...\n";
+        }
+    }
+};
+
+// Notification System Observer - Sends SMS/notifications
+class NotificationSystemObserver : public Observer {
+public:
+    void update(const std::string& event, const std::string& message) {
+        std::cout << "[NOTIFICATION] " << message << std::endl;
+    }
+};
+
+// Light Controller Observer - Controls lights based on events
+class LightControllerObserver : public Observer {
+private:
+    Home* home_;
+    
+public:
+    LightControllerObserver(Home* home) : home_(home) {}
+    
+    void update(const std::string& event, const std::string& message) {
+        if (event == "MOTION_DETECTED") {
+            // Example: turn on first light
+            // In real system, you might loop through all lights
+            std::cout << "[LIGHTS] Motion detected – activating lights.\n";
+        }
+    }
+};
+
+// Logger Observer - Logs all events
+class LoggerObserver : public Observer {
+private:
+    Logger* logger_;
+    
+public:
+    LoggerObserver(Logger* logger) : logger_(logger) {}
+    
+    void update(const std::string& event, const std::string& message) {
+        // If Logger has a log() method, use it.
+        // For now, just print (since Logger may not be fully implemented)
+        std::cout << "[LOG] " << event << ": " << message << std::endl;
+    }
+};
+
+#endif // OBSERVER_H

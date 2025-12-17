@@ -1,0 +1,51 @@
+// State.h
+#ifndef STATE_H
+#define STATE_H
+
+#include <string>
+#include <iostream>
+
+class Home; // forward declaration
+
+class State {
+public:
+    virtual ~State() {}
+    virtual void enter(Home* home) = 0;
+    virtual void exit(Home* home) = 0;
+    virtual std::string getName() const = 0;
+    virtual void handleDeviceBehavior(Home* home) = 0;
+};
+
+class NormalState : public State {
+public:
+    void enter(Home* home);
+    void exit(Home* home);
+    std::string getName() const { return "Normal"; }
+    void handleDeviceBehavior(Home* home);
+};
+
+class HighPerformanceState : public State {
+public:
+    void enter(Home* home);
+    void exit(Home* home);
+    std::string getName() const { return "High Performance"; }
+    void handleDeviceBehavior(Home* home);
+};
+
+class LowPowerState : public State {
+public:
+    void enter(Home* home);
+    void exit(Home* home);
+    std::string getName() const { return "Low Power"; }
+    void handleDeviceBehavior(Home* home);
+};
+
+class SleepState : public State {
+public:
+    void enter(Home* home);
+    void exit(Home* home);
+    std::string getName() const { return "Sleep"; }
+    void handleDeviceBehavior(Home* home);
+};
+
+#endif // STATE_H
